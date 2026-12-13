@@ -4,11 +4,10 @@
 A self-contained HTML/CSS/JavaScript virtual lab for Problem 12 of the EEM713 Computer Architecture Additional Assignment. It lets a learner configure a 2–4 level memory hierarchy, calculate hierarchical and simultaneous effective access time, estimate capacity-weighted average cost per bit, sweep the first-level hit ratio, inspect a graph, and step through the per-level probability/contribution trace.
 
 ## Files
-- `index.html` — launch page / complete application.
-- `memory_hierarchy_lab.html` — identical named copy of the application source.
+- `index.html` — launch page.
+- `README.md` - user guidance.
 - `Three_Test_Cases_Verification.xlsx` — separate hand-calculation verification for 2-, 3-, and 4-level cases, with detailed level-by-level contributions.
-- `Project_Report.pdf` — 5-page project report.
-- `vercel.json` — static deployment configuration.
+- `ADDITIONAL ASSIGNMENT REPORT.pdf` — 5-page project report.
 
 ## Run locally
 1. Extract the ZIP (or open the project folder).
