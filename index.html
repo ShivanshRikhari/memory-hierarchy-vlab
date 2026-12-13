@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memory Hierarchy & Average Access Time | EEM713 Virtual Lab</title>
+<style>
+:root{--lime:#8db600;--lime-d:#6f9100;--orange:#f9b000;--blue:#0076c0;--ink:#1a1a1a;--mute:#5d5d5d;--bg:#f1f4ec;--card:#fff;--line:#dcded5;--ok:#2e8b3d;--bad:#c62828}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;font:16px/1.6 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+nav{position:sticky;top:0;z-index:9;background:#000;border-bottom:4px solid var(--lime)}
+nav .in{max-width:1180px;margin:auto;display:flex;align-items:center;gap:6px;padding:0 16px;overflow-x:auto}
+nav b{color:var(--lime);font-size:20px;letter-spacing:.5px;margin-right:14px;white-space:nowrap}
+nav a{color:#ddd;text-decoration:none;padding:14px 10px;font-size:14px;white-space:nowrap}nav a:hover{color:var(--lime)}
+.hero{background:#000 linear-gradient(120deg,#000 55%,#16260a);color:#fff;padding:54px 16px 60px}
+.wrap{max-width:1180px;margin:auto}.hero .wrap{display:grid;grid-template-columns:1.3fr 1fr;gap:30px;align-items:center}
+.hero h1{font-size:clamp(30px,4.5vw,50px);line-height:1.1;margin:0 0 14px}.hero h1 span{color:var(--lime)}
+.hero p{color:#cfcfcf;max-width:560px;margin:0 0 18px}.tag{display:inline-block;background:var(--lime);color:#000;font-weight:700;font-size:13px;padding:3px 10px;margin-bottom:14px}
+.pyr{display:flex;flex-direction:column;align-items:center;gap:6px}.pyr div{height:34px;display:flex;align-items:center;justify-content:center;color:#000;font-weight:600;font-size:13px}
+main{max-width:1180px;margin:auto;padding:26px 16px 60px}
+section{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--lime);padding:24px;margin-bottom:24px}
+h2{margin:0 0 4px;font-size:26px}h3{margin:18px 0 6px;font-size:18px}.sub{color:var(--mute);margin:0 0 16px;max-width:75ch}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+button{font:inherit;font-weight:700;border:2px solid #000;background:var(--lime);color:#000;padding:9px 18px;cursor:pointer;border-radius:0}
+button:hover{background:#000;color:var(--lime)}button.sec{background:#fff}button.sec:hover{background:#000;color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+select,input[type=text]{font:inherit;padding:7px 8px;border:1.5px solid #999;background:#fff;border-radius:0;width:100%}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}
+th{background:#000;color:#fff;text-align:left;padding:9px 8px;font-weight:600;white-space:nowrap}td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n{font-variant-numeric:tabular-nums}.pair{display:flex;gap:4px;min-width:130px}.pair input{min-width:60px}.pair select{width:70px}
+.lvl{font-weight:700}.dot{display:inline-block;width:12px;height:12px;margin-right:6px}
+input.bad{border-color:var(--bad);background:#fff1f1}.err{color:var(--bad);font-weight:600;min-height:22px;margin:8px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:0 0 24px}
+.m{background:#000;color:#fff;padding:16px 18px;border-left:6px solid var(--lime)}.m:nth-child(2){border-color:var(--orange)}.m:nth-child(3){border-color:var(--blue)}.m:nth-child(4){border-color:#fff}
+.m p{margin:0;color:#bbb;font-size:13px}.m strong{display:block;font-size:26px;margin:4px 0;color:var(--lime)}.m:nth-child(2) strong{color:var(--orange)}.m:nth-child(3) strong{color:#4db8ff}.m:nth-child(4) strong{color:#fff}.m small{color:#999}
+.note{background:#f1f8dc;border-left:5px solid var(--lime);padding:10px 14px;margin:14px 0}
+.sl{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:10px 0}.sl input[type=range]{flex:1;min-width:200px;accent-color:#000;height:28px}
+.sl output{font-weight:700;background:#000;color:var(--lime);padding:3px 12px;min-width:64px;text-align:center}
+canvas{width:100%;height:340px;border:1px solid var(--line);background:#fff;display:block}
+.leg{display:flex;gap:20px;margin-top:8px;font-size:14px;flex-wrap:wrap}.leg i{display:inline-block;width:22px;height:4px;vertical-align:middle;margin-right:6px}
+.theory-intro{display:flex;gap:14px;align-items:flex-start;background:#f5f8ed;border:1px solid #e1e8d2;border-left:5px solid var(--lime);padding:14px 16px;margin:18px 0 20px}
+.theory-intro strong{display:block;margin-bottom:2px}.theory-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.theory-card{position:relative;border:1px solid var(--line);border-radius:10px;background:#fff;padding:20px 20px 18px;box-shadow:0 3px 12px rgba(20,30,10,.045);min-width:0}
+.theory-card.wide{grid-column:1/-1}.theory-card h3{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:18px;line-height:1.3}
+.theory-card h3 .num{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;flex:0 0 30px;border-radius:8px;background:#edf4d9;color:#405600;font-size:13px;font-weight:800}
+.theory-card p{margin:0 0 10px}.theory-card p:last-child{margin-bottom:0}.theory-card .formula-label{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);font-weight:700;margin:14px 0 5px}
+.theory-card code{border-radius:6px;margin:0;padding:12px 14px;line-height:1.8;white-space:normal}
+.theory-card:nth-child(3){border-top:3px solid var(--blue)}.theory-card:nth-child(4){border-top:3px solid var(--orange)}.theory-card:nth-child(5){border-top:3px solid var(--lime)}
+.theory-card .key-term{color:#405600;font-weight:700}
+@media(max-width:700px){.theory-grid{grid-template-columns:1fr}.theory-card.wide{grid-column:auto}}
+code{display:block;background:#eaf2da;border-left:4px solid var(--lime);padding:8px 10px;margin:8px 0;font:14px Consolas,monospace;overflow-x:auto}
+ol.proc li{margin:6px 0}ol.proc a{color:#000;font-weight:700;text-decoration:none}.q{border:1px solid var(--line);padding:12px 14px;margin:10px 0}.q p{margin:0 0 6px;font-weight:600}
+.q label{display:block;padding:3px 0;cursor:pointer}.q.ok{border-left:6px solid var(--ok)}.q.no{border-left:6px solid var(--bad)}.q .ex{font-size:14px;color:var(--mute);margin-top:6px}
+.score{font-weight:700;font-size:18px;margin-top:10px}.pass{color:var(--ok)}.fail{color:var(--bad)}
+footer{background:#000;color:#aaa;text-align:center;padding:22px;border-top:4px solid var(--lime);font-size:14px}
+@media(max-width:800px){.hero .wrap{grid-template-columns:1fr}.pyr{display:none}}
+
+/* Visual memory-hierarchy scale */
+.hierarchy-visual{display:flex;align-items:stretch;gap:14px;max-width:520px;margin:8px auto 0;padding:18px 16px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.12);border-radius:12px}
+.hierarchy-axis{width:106px;flex:0 0 106px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;gap:8px}
+.hierarchy-axis span{font-size:10px;line-height:1.35;font-weight:800;letter-spacing:.045em;color:#d8e6c0}
+.hierarchy-axis .axis-top{color:#c8e879}.hierarchy-axis .axis-bottom{color:#b9dfff}
+.axis-line{position:relative;flex:1;width:2px;min-height:90px;background:linear-gradient(to bottom,var(--lime),#4db8ff);margin:2px 0}
+.axis-line:before,.axis-line:after{content:"";position:absolute;left:50%;width:8px;height:8px;border-top:2px solid var(--lime);border-left:2px solid var(--lime)}
+.axis-line:before{top:0;transform:translate(-50%,0) rotate(45deg)}
+.axis-line:after{bottom:0;border-color:#4db8ff;transform:translate(-50%,0) rotate(225deg)}
+.hierarchy-visual .pyr{flex:1;min-width:0;gap:6px;justify-content:center}
+.hierarchy-visual .tier{height:auto;min-height:48px;padding:5px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border-radius:5px;color:#101010;box-shadow:0 2px 8px rgba(0,0,0,.16);transition:filter .2s ease,transform .2s ease}
+.hierarchy-visual .tier:hover{filter:brightness(1.08);transform:scale(1.025)}
+.hierarchy-visual .tier b{font-size:13px;line-height:1.3}.hierarchy-visual .tier small{font-size:10px;line-height:1.3;opacity:.8}
+.tier-reg{background:var(--lime)}.tier-cache{background:var(--orange)}.tier-ram{background:#4db8ff}.tier-disk{background:#e8e8e8}
+.hierarchy-foot{display:grid;gap:7px;margin-top:10px;color:#fff;font-size:12px;line-height:1.4;font-weight:700}
+.hierarchy-foot span{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:6px;background:rgba(0,0,0,.48);border:1px solid rgba(255,255,255,.2);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.55)}
+.mini-dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:0 0 9px;box-shadow:0 0 0 2px rgba(255,255,255,.14)}.mini-dot.fast{background:var(--lime)}.mini-dot.size{background:#4db8ff}
+@media(max-width:800px){.hero .wrap{grid-template-columns:1fr}.hierarchy-visual{display:flex;max-width:520px}.hero .hierarchy-visual{margin-top:18px}}
+@media(max-width:430px){.hierarchy-visual{gap:8px;padding:12px 8px}.hierarchy-axis{width:84px;flex-basis:84px}.hierarchy-axis span{font-size:9px}.hierarchy-visual .tier{min-height:44px}.hierarchy-visual .tier b{font-size:11px}.hierarchy-visual .tier small{font-size:9px}}
+
+/* Subtle, professional motion */
+:root{scroll-padding-top:76px}
+#scrollProgress{position:fixed;top:0;left:0;width:0;height:3px;background:var(--lime);z-index:30;box-shadow:0 0 8px rgba(141,182,0,.22)}
+.hero{background-size:160% 160%;animation:heroDrift 24s ease-in-out infinite alternate}
+@keyframes heroDrift{from{background-position:0% 50%}to{background-position:100% 50%}}
+section,.theory-card,.m,button{transition:box-shadow .22s ease,border-color .22s ease,background-color .22s ease,transform .22s ease}
+section{scroll-margin-top:82px}
+section:hover{box-shadow:0 5px 20px rgba(20,30,10,.045)}
+.theory-card:hover,.m:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(20,30,10,.09)}
+button:hover{transform:translateY(-1px)}
+nav a{position:relative;transition:color .2s ease}
+nav a::after{content:"";position:absolute;left:10px;right:10px;bottom:7px;height:2px;background:var(--lime);transform:scaleX(0);transform-origin:left;transition:transform .2s ease}
+nav a:hover::after,nav a.active::after{transform:scaleX(1)}
+.reveal-ready .reveal{opacity:0;transform:translateY(12px);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.7,.2,1)}
+.reveal-ready .reveal.in-view{opacity:1;transform:translateY(0)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal-ready .reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div id="scrollProgress" aria-hidden="true"></div>
+<nav><div class="in"><b>EEM713 VLab</b><a href="#theory">Theory</a><a href="#procedure">Procedure</a><a href="#pretest">Pre-test</a><a href="#lab">Simulation</a><a href="#sweep">Hit-ratio sweep</a><a href="#trace">Trace</a><a href="#post">Post-test</a></div></nav>
+
+<div class="hero"><div class="wrap">
+<div><span class="tag">EEM713 · Computer Architecture</span>
+<h1>Memory Hierarchy & <span>Average Access Time</span></h1>
+<p>Build a 2 to 4 level memory system, set the hit ratios, and see how effective access time and cost per bit change. Learn why locality of reference makes caches worth it.</p>
+<button onclick="location.hash='#lab'">Start the simulation</button> <button class="sec" onclick="location.hash='#theory'">Read the theory first</button></div>
+<div class="hierarchy-visual" role="img" aria-label="Memory hierarchy: registers at the top are fastest, smallest and most expensive per bit; disk at the bottom is largest, slowest and cheapest per bit.">
+  <div class="hierarchy-axis"><span class="axis-top">↑ FASTER · COSTLIER / BIT</span><div class="axis-line"><i></i></div><span class="axis-bottom">↓ LARGER · SLOWER</span></div>
+  <div class="pyr">
+    <div class="tier tier-reg" style="width:34%"><b>Registers</b><small>Fastest · Tiny</small></div>
+    <div class="tier tier-cache" style="width:52%"><b>Cache</b><small>Very fast · Small</small></div>
+    <div class="tier tier-ram" style="width:72%"><b>Main memory</b><small>Moderate · Large</small></div>
+    <div class="tier tier-disk" style="width:100%"><b>Disk</b><small>Slowest · Largest</small></div>
+    <div class="hierarchy-foot"><span><i class="mini-dot fast"></i>Speed &amp; cost/bit increase upward</span><span><i class="mini-dot size"></i>Capacity increases downward</span></div>
+  </div>
+</div>
+</div></div>
+
+<main>
+<section id="theory"><h2>Theory</h2><p class="sub">Understand the five ideas behind the memory hierarchy calculator.</p>
+<div class="theory-intro"><div><strong>How to read this section</strong>Start with how memory is organised, then understand hit ratio and the two access methods. The formulas show exactly how the simulator calculates effective access time (EAT) and average cost per bit.</div></div>
+<div class="theory-grid">
+<div class="theory-card"><h3><span class="num">01</span>Memory hierarchy</h3><p>Fast memory is small and expensive, slow memory is big and cheap. Systems stack registers, cache, main memory and disk so the CPU usually finds data in a fast level.</p><p>This works because of <span class="key-term">locality of reference</span>: programs reuse recent data (temporal) and nearby data (spatial).</p></div>
+<div class="theory-card"><h3><span class="num">02</span>Hit ratio</h3><p>The hit ratio hᵢ is the probability that the data is found at level i, <b>given that all earlier levels missed</b>.</p><p>The last level (usually disk) always holds the data, so it is treated as hₙ = 1.</p></div>
+<div class="theory-card"><h3><span class="num">03</span>Hierarchical (sequential) access</h3><p>Level i is searched only after level i−1 misses, so a hit at level i costs t₁+t₂+…+tᵢ.</p><div class="formula-label">Effective access time</div><code>EAT = Σ P(reach i) × tᵢ<br>P(reach 1) = 1<br>P(reach i) = Π (1 − hⱼ), j &lt; i</code></div>
+<div class="theory-card"><h3><span class="num">04</span>Simultaneous (parallel) access</h3><p>All levels are searched together. The fastest level that has the data supplies it, so a hit at level i costs only tᵢ.</p><div class="formula-label">Effective access time</div><code>EAT = Σ P(first hit at i) × tᵢ<br>P(first hit at i) = hᵢ × Π (1 − hⱼ), j &lt; i</code></div>
+<div class="theory-card wide"><h3><span class="num">05</span>Average cost per bit</h3><p>Each level's cost per bit is weighted by its share of total capacity.</p><div class="formula-label">Capacity-weighted average cost</div><code>C_avg = Σ(Cᵢ × Sᵢ) / Σ Sᵢ</code><p style="margin-top:12px">Sᵢ is capacity in bits. Because the big slow levels dominate capacity, C_avg ends up close to the cheapest level's cost.</p></div>
+</div></section>
+
+<section id="procedure"><h2>Procedure</h2><p class="sub">Follow these steps. Each step takes under a minute.</p>
+<ol class="proc">
+<li>Take the <a href="#pretest">pre-test</a> to check what you already know.</li>
+<li>In <a href="#lab">Simulation</a>, pick a preset or choose the number of levels (2 to 4).</li>
+<li>Edit capacity, access time, cost per bit and hit ratio of each level. Cost accepts scientific notation such as <code style="display:inline;padding:1px 6px">1e-6</code>.</li>
+<li>Click <a href="#lab" onclick="document.getElementById('lab').scrollIntoView({behavior:'smooth'}); document.getElementById('calc').click(); return false;">Calculate results</a>. Compare hierarchical and simultaneous access time, and read the average cost per bit.</li>
+<li>Open the <a href="#sweep">hit-ratio sweep</a> and drag the slider. Watch how fast access time grows when the hit ratio falls. Switch the log scale on and off.</li>
+<li>Read the <a href="#trace">step-by-step trace</a> to see where each nanosecond comes from.</li>
+<li>Finally, take the <a href="#post">post-test</a>.</li>
+</ol></section>
+
+<section id="pretest"><h2>Pre-test</h2><p class="sub">Five questions. Wrong answers are fine here, you get the explanation either way.</p><div id="preQ"></div><button id="gPre">Submit pre-test</button><p class="score" id="sPre"></p></section>
+
+<section id="lab"><h2>Simulation: memory levels</h2><p class="sub">Hit ratio is conditional on earlier levels missing. The last level is the fallback, so its hit ratio is fixed at 1.</p>
+<div class="row" style="margin-bottom:12px">
+<label for="cnt"><b>Levels</b></label><select id="cnt" style="width:80px"><option>2</option><option selected>3</option><option>4</option></select>
+<label for="pre"><b>Preset</b></label><select id="pre" style="width:auto"><option value="">Choose an example…</option><option value="pc">Typical PC (3 levels)</option><option value="book">Textbook cache + memory (2 levels)</option><option value="four">Registers to disk (4 levels)</option><option value="poor">Poor locality (3 levels)</option></select>
+<button class="sec" id="reset">Reset defaults</button></div>
+<div class="tw"><table id="lt"><thead><tr><th>Level</th><th>Capacity</th><th>Access time</th><th>Cost per bit (₹)</th><th>Hit ratio (0 to 1)</th></tr></thead><tbody></tbody></table></div>
+<div class="err" id="err" role="alert"></div>
+<button id="calc">Calculate results</button></section>
+
+<div class="cards">
+<div class="m"><p>Hierarchical access time</p><strong id="rH">—</strong><small id="rHs">sequential lookup</small></div>
+<div class="m"><p>Simultaneous access time</p><strong id="rS">—</strong><small id="rSs">parallel lookup</small></div>
+<div class="m"><p>Average cost per bit</p><strong id="rC">—</strong><small id="rCs">capacity-weighted</small></div>
+<div class="m"><p>Slowdown vs level 1 alone</p><strong id="rX">—</strong><small>hierarchical EAT ÷ t₁</small></div>
+</div>
+
+<section id="sweep"><h2>Hit-ratio sweep</h2><p class="sub">Vary the level 1 hit ratio. Other levels stay as configured. This is why locality matters: a few percent of misses can dominate the average.</p>
+<div class="sl"><label for="sl"><b>Level 1 hit ratio</b></label><input id="sl" type="range" min="0" max="100" value="90"><output id="slv">90%</output>
+<label><input type="checkbox" id="lg" checked> Log scale</label></div>
+<div class="row" style="gap:24px;margin-bottom:8px"><span>Hierarchical: <b id="swH"></b></span><span>Simultaneous: <b id="swS"></b></span></div>
+<canvas id="cv" role="img" aria-label="Access time versus level 1 hit ratio"></canvas>
+<div class="leg"><span><i style="background:var(--blue)"></i>Hierarchical</span><span><i style="background:var(--orange)"></i>Simultaneous</span><span><i style="background:#000"></i>Selected hit ratio</span></div>
+<div class="note" id="insight"></div></section>
+
+<section id="trace"><h2>Step-by-step trace: one memory request</h2><p class="sub">Move through the memory levels one at a time. Each step reveals the probability of reaching that level and its contribution to both access-time models.</p>
+<div class="note" id="traceState" aria-live="polite">Calculate results to begin the trace. Use Next Step or Play to follow one memory request through the hierarchy.</div>
+<div class="row" style="margin:12px 0">
+<button class="sec" id="tracePrev" type="button" disabled>Previous Step</button>
+<button id="traceNext" type="button" disabled>Next Step</button>
+<button class="sec" id="tracePlay" type="button" disabled>Play</button>
+<button class="sec" id="traceReset" type="button" disabled>Reset Trace</button>
+<strong id="traceCount" style="margin-left:auto">Step 0 / 0</strong>
+</div>
+<div style="height:8px;background:#e7eadf;margin:0 0 14px;overflow:hidden"><div id="traceProgress" style="height:8px;width:0;background:var(--lime);transition:width .25s"></div></div>
+<div class="tw"><table><thead><tr><th>Level</th><th>t (ns)</th><th>P(reach level)</th><th>P(first hit here)</th><th>Hierarchical = P(reach) × t</th><th>Simultaneous = P(first hit) × t</th></tr></thead><tbody id="tb"></tbody><tfoot id="tf"></tfoot></table></div></section>
+
+
+
+<section id="post"><h2>Post-test</h2><p class="sub">Use the simulation to work these out. Five questions.</p><div id="postQ"></div><button id="gPost">Submit post-test</button><p class="score" id="sPost"></p></section>
+</main>
+<footer>EEM713 Computer Architecture · Memory Hierarchy Virtual Lab · Problem 12</footer>
+
+<script>
+const CAP={B:8,KB:8192,MB:8388608,GB:8589934592,TB:8796093022208},TM={ns:1,"µs":1e3,ms:1e6};
+const COL=["#8db600","#f9b000","#0076c0","#777"];
+const DEF={
+2:[["Cache",64,"KB",1,"ns",1e-6,.95],["Main memory",8,"GB",100,"ns",3e-8,1]],
+3:[["Cache",64,"KB",1,"ns",1e-6,.9],["Main memory",8,"GB",100,"ns",3e-8,.99],["Disk",1,"TB",5,"ms",4e-10,1]],
+4:[["Registers",1,"KB",.5,"ns",1e-4,.6],["Cache",64,"KB",2,"ns",1e-6,.9],["Main memory",8,"GB",100,"ns",3e-8,.99],["Disk",1,"TB",5,"ms",4e-10,1]]};
+const PRE={pc:3,book:2,four:4,poor:3};
+let rows=JSON.parse(JSON.stringify(DEF[3]));
+const $=id=>document.getElementById(id);
+function fmtT(ns){if(ns>=1e6)return(ns/1e6).toFixed(3)+" ms";if(ns>=1e3)return(ns/1e3).toFixed(3)+" µs";return ns.toFixed(3)+" ns"}
+function fmtC(c){return c.toExponential(3)+" ₹/bit"}
+
+/* core model: levels=[{t(ns),h,s(bits),c}] */
+function model(L){
+ let reach=1,hier=0,sim=0,S=0,CS=0,tr=[];
+ L.forEach((l,i)=>{const h=i==L.length-1?1:l.h,fh=reach*h;
+  tr.push({reach,fh,hc:reach*l.t,sc:fh*l.t});hier+=reach*l.t;sim+=fh*l.t;reach*=1-h;S+=l.s;CS+=l.c*l.s});
+ return{hier,sim,cost:CS/S,tr}}
+
+function build(){
+ const tb=$("lt").tBodies[0];tb.innerHTML="";
+ rows.forEach((r,i)=>{const last=i==rows.length-1,tr=document.createElement("tr");
+  const u=(o,v,id)=>`<select aria-label="${id}" data-i="${i}" data-k="${id}">${Object.keys(o).map(k=>`<option ${k==v?"selected":""}>${k}</option>`).join("")}</select>`;
+  tr.innerHTML=`<td class="lvl"><span class="dot" style="background:${COL[i]}"></span>L${i+1} ${r[0]}</td>
+  <td><div class="pair"><input type="text" inputmode="decimal" aria-label="capacity" data-i="${i}" data-k="1" value="${r[1]}">${u(CAP,r[2],"capU")}</div></td>
+  <td><div class="pair"><input type="text" inputmode="decimal" aria-label="access time" data-i="${i}" data-k="3" value="${r[3]}">${u(TM,r[4],"timeU")}</div></td>
+  <td><input type="text" inputmode="decimal" aria-label="cost per bit" data-i="${i}" data-k="5" value="${r[5]}"></td>
+  <td><input type="text" inputmode="decimal" aria-label="hit ratio" data-i="${i}" data-k="6" value="${last?1:r[6]}" ${last?"disabled title='Last level always hits'":""}></td>`;
+  tb.appendChild(tr)});
+ tb.querySelectorAll("input,select").forEach(e=>e.oninput=e.onchange=ev=>{const i=+e.dataset.i,k=e.dataset.k;
+  if(k=="capU")rows[i][2]=e.value;else if(k=="timeU")rows[i][4]=e.value;else rows[i][k]=e.value;});
+}
+function read(){
+ const L=[];let msg="";
+ $("lt").querySelectorAll("input").forEach(e=>e.classList.remove("bad"));
+ rows.forEach((r,i)=>{const inp=$("lt").tBodies[0].rows[i].querySelectorAll("input");
+  const cap=parseFloat(r[1]),t=parseFloat(r[3]),c=parseFloat(r[5]),h=i==rows.length-1?1:parseFloat(r[6]);
+  const chk=(v,ok,el,m)=>{if(!ok){el.classList.add("bad");msg=msg||`L${i+1}: ${m}`}};
+  chk(cap,cap>0,inp[0],"capacity must be a number greater than 0.");
+  chk(t,t>0,inp[1],"access time must be a number greater than 0.");
+  chk(c,c>=0,inp[2],"cost per bit must be 0 or more (e.g. 1e-6).");
+  chk(h,h>=0&&h<=1,inp[3],"hit ratio must be between 0 and 1.");
+  L.push({t:t*TM[r[4]],h,s:cap*CAP[r[2]],c})});
+ for(let i=1;i<L.length;i++)if(!msg&&L[i].t<=L[i-1].t)msg=`Level ${i+1} should be slower than level ${i}. A hierarchy has increasing access time.`;
+ $("err").textContent=msg;return msg?null:L}
+
+let traceData=[],traceStep=0,traceTimer=null;
+function stopTracePlay(){if(traceTimer!==null){clearInterval(traceTimer);traceTimer=null;}$("tracePlay").textContent="Play";}
+function renderTrace(){
+ const total=traceData.length,shown=traceStep;
+ $("tb").innerHTML=traceData.slice(0,shown).map((x,i)=>`<tr style="${i===shown-1?'background:#f1f8dc;font-weight:600':''}"><td class="lvl"><span class="dot" style="background:${COL[i]}"></span>L${i+1} ${x.name}</td><td class="n">${x.t.toLocaleString()}</td><td class="n">${x.reach.toFixed(6)}</td><td class="n">${x.fh.toFixed(6)}</td><td class="n">${x.hc.toFixed(4)}</td><td class="n">${x.sc.toFixed(4)}</td></tr>`).join("");
+ $("tf").innerHTML=shown===total&&total?`<tr><th colspan="4">Expected access time (ns)</th><th>${traceData.reduce((a,x)=>a+x.hc,0).toFixed(4)}</th><th>${traceData.reduce((a,x)=>a+x.sc,0).toFixed(4)}</th></tr>`:"";
+ $("traceCount").textContent=`Step ${shown} / ${total}`;$("traceProgress").style.width=(total?shown/total*100:0)+"%";
+ $("tracePrev").disabled=shown===0;$("traceNext").disabled=shown>=total;$("tracePlay").disabled=total===0||shown>=total;$("traceReset").disabled=total===0;
+ if(!shown){$("traceState").textContent="Ready. Press Next Step to inspect the first memory level, or Play to animate the complete trace.";}
+ else if(shown<total){const x=traceData[shown-1],hit=shown===total||x.fh>0;$("traceState").innerHTML=`<b>Level ${shown}: ${x.name}</b> — Probability reaching this level = <b>${x.reach.toFixed(6)}</b>. First-hit probability = <b>${x.fh.toFixed(6)}</b>. This level adds <b>${x.hc.toFixed(4)} ns</b> to hierarchical EAT and <b>${x.sc.toFixed(4)} ns</b> to simultaneous EAT. ${x.fh>0?"A hit can be supplied at this level.":"No probability mass reaches a hit at this level."}`;}
+ else {$("traceState").innerHTML=`<b>Trace complete.</b> All ${total} levels have been processed. Total hierarchical EAT = <b>${traceData.reduce((a,x)=>a+x.hc,0).toFixed(4)} ns</b>; simultaneous EAT = <b>${traceData.reduce((a,x)=>a+x.sc,0).toFixed(4)} ns</b>.`;}
+}
+function stepTrace(delta){stopTracePlay();traceStep=Math.max(0,Math.min(traceData.length,traceStep+delta));renderTrace();}
+function playTrace(){if(traceStep>=traceData.length)traceStep=0;stopTracePlay();$("tracePlay").textContent="Pause";traceTimer=setInterval(()=>{if(traceStep>=traceData.length){stopTracePlay();return;}traceStep++;renderTrace();if(traceStep>=traceData.length)stopTracePlay();},1100);}
+function calc(){const L=read();if(!L)return;
+ stopTracePlay();const m=model(L);window.LAST=L;
+ $("rH").textContent=fmtT(m.hier);$("rS").textContent=fmtT(m.sim);$("rC").textContent=fmtC(m.cost);
+ $("rCs").textContent="≈ ₹"+(m.cost*CAP.GB).toFixed(2)+" per GB (capacity-weighted)";
+ $("rX").textContent=(m.hier/L[0].t).toFixed(2)+"×";
+ $("rHs").textContent="saves "+(m.hier-m.sim).toFixed(3)+" ns with parallel lookup";
+ traceData=m.tr.map((x,i)=>({...x,name:rows[i][0],t:L[i].t}));traceStep=0;renderTrace();
+ const s=$("sl");s.value=Math.round(L[0].h*100);draw()}
+
+function sweepAt(p){const L=window.LAST.map((l,i)=>i==0?{...l,h:p}:l);return model(L)}
+function draw(){
+ if(!window.LAST)return;
+ const h=+$("sl").value/100;$("slv").textContent=Math.round(h*100)+"%";
+ const cur=sweepAt(h);$("swH").textContent=fmtT(cur.hier);$("swS").textContent=fmtT(cur.sim);
+ const t1=window.LAST[0].t,g=cur.hier/t1;
+ $("insight").innerHTML=`At <b>${Math.round(h*100)}%</b> hit ratio the average access is <b>${g.toFixed(1)}×</b> slower than a perfect level 1 (${fmtT(t1)}). `+(window.LAST.length>1?`Every miss costs up to ${fmtT(window.LAST.reduce((a,l)=>a+l.t,0))}, so a small miss rate has a large effect. Aim for hit ratios above 95%, which is only possible because of locality of reference.`:"");
+ const cv=$("cv"),r=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;cv.width=W*r;cv.height=H*r;
+ const x=cv.getContext("2d");x.scale(r,r);x.clearRect(0,0,W,H);
+ const lg=$("lg").checked,P={l:70,r:16,t:16,b:40},pw=W-P.l-P.r,ph=H-P.t-P.b;
+ const pts=[];for(let p=0;p<=100;p++){const m=sweepAt(p/100);pts.push([m.hier,m.sim])}
+ const all=pts.flat(),mx=Math.max(...all),mn=Math.min(...all);
+ let lo,hi,f;
+ if(lg){lo=Math.floor(Math.log10(mn));hi=Math.ceil(Math.log10(mx));if(hi==lo)hi++;f=v=>Math.log10(v)}else{lo=0;hi=mx*1.05;f=v=>v}
+ const Y=v=>P.t+ph-(f(v)-lo)/(hi-lo)*ph,X=p=>P.l+p/100*pw;
+ x.font="12px Segoe UI,Arial";x.fillStyle="#555";x.strokeStyle="#dde5cf";x.lineWidth=1;
+ const nt=lg?hi-lo:5;
+ for(let i=0;i<=nt;i++){const v=lg?Math.pow(10,lo+i):hi*i/nt,y=Y(lg?v:v);x.beginPath();x.moveTo(P.l,y);x.lineTo(W-P.r,y);x.stroke();x.textAlign="right";x.fillText(fmtT(v).replace(/\.0+ /," ").replace(/(\.\d)\d+/,"$1"),P.l-6,y+4)}
+ for(let p=0;p<=100;p+=20){x.textAlign="center";x.fillText(p+"%",X(p),H-P.b+18)}
+ x.fillText("Level 1 hit ratio",P.l+pw/2,H-6);
+ [[0,"#0076c0"],[1,"#f9b000"]].forEach(([k,c])=>{x.beginPath();x.strokeStyle=c;x.lineWidth=3;pts.forEach((v,p)=>p?x.lineTo(X(p),Y(v[k])):x.moveTo(X(p),Y(v[k])));x.stroke()});
+ x.strokeStyle="#000";x.lineWidth=1.5;x.setLineDash([5,4]);x.beginPath();x.moveTo(X(h*100),P.t);x.lineTo(X(h*100),P.t+ph);x.stroke();x.setLineDash([]);
+ [[cur.hier,"#0076c0"],[cur.sim,"#f9b000"]].forEach(([v,c])=>{x.beginPath();x.fillStyle=c;x.arc(X(h*100),Y(v),6,0,7);x.fill();x.strokeStyle="#000";x.lineWidth=2;x.stroke()})
+}
+
+/* quizzes */
+const PREQ=[
+["Which level of the hierarchy is the fastest and smallest?",["Disk","Main memory","Registers","Cache of the disk"],2,"Registers sit inside the CPU: fastest, smallest and most expensive per bit."],
+["Locality of reference means programs tend to…",["Access random addresses uniformly","Reuse recent data and nearby addresses","Use only registers","Never repeat instructions"],1,"Temporal and spatial locality are why a small cache can serve most requests."],
+["A cache hit ratio of 0.9 means…",["90% of accesses are found in the cache","The cache is 90% full","Access takes 90 ns","90% of data is in disk"],0,"Hit ratio is the fraction of accesses satisfied by that level."],
+["Going from registers down to disk, cost per bit generally…",["Increases","Decreases","Stays the same","Is random"],1,"Lower levels are bigger, slower and much cheaper per bit."],
+["If the cache hit ratio is 1 and cache time is 2 ns, average access time is…",["2 ns","Cache + memory time","Memory time","0 ns"],0,"Every request hits, so memory is never consulted."]];
+const POSTQ=[
+["Two levels: t₁=10 ns, h₁=0.9, t₂=100 ns. Hierarchical average access time?",["19 ns","20 ns","30 ns","110 ns"],1,"10 + (1−0.9)×100 = 20 ns. Level 1 is always checked, level 2 only on a miss."],
+["For the same system, simultaneous average access time?",["19 ns","20 ns","10 ns","100 ns"],0,"0.9×10 + 0.1×100 = 19 ns. A miss costs only t₂ because both levels start together."],
+["Why is hierarchical EAT never smaller than simultaneous EAT?",["Hierarchical uses slower memory","A miss in hierarchical also pays the time of the missed levels","Simultaneous has higher hit ratios","They are always equal"],1,"Sequential lookup adds the time spent checking levels that missed."],
+["1 KB at ₹10/bit and 3 KB at ₹2/bit. Average cost per bit?",["₹6","₹4","₹3","₹8"],1,"(10×1 + 2×3) / 4 = 4. Weighted by capacity, not a simple mean."],
+["Why does a small drop in hit ratio hurt performance so much?",["Hit time increases","The miss penalty is hundreds or millions of times the hit time","Cost per bit rises","The hierarchy gets smaller"],1,"A miss going to disk costs millions of ns, so even 0.1% of misses can dominate the average."]];
+function quiz(id,Q,pfx){$(id).innerHTML=Q.map((q,i)=>`<div class="q" id="${pfx}q${i}"><p>${i+1}. ${q[0]}</p>${q[1].map((o,j)=>`<label><input type="radio" name="${pfx}${i}" value="${j}"> ${o}</label>`).join("")}<div class="ex"></div></div>`).join("")}
+function grade(Q,pfx,out){let s=0,un=0;Q.forEach((q,i)=>{const d=$(pfx+"q"+i),c=document.querySelector(`input[name=${pfx}${i}]:checked`);
+ d.classList.remove("ok","no");if(!c){un++;d.querySelector(".ex").textContent="Not answered.";return}
+ const ok=+c.value==q[2];if(ok)s++;d.classList.add(ok?"ok":"no");d.querySelector(".ex").innerHTML=(ok?"✔ Correct. ":"✘ Answer: "+q[1][q[2]]+". ")+q[3]});
+ $(out).innerHTML=`Score: ${s} / ${Q.length}`+(un?` <span style="font-weight:400;color:#5d5d5d">(${un} unanswered)</span>`:"");
+ $(out).className="score "+(s>=3?"pass":"fail")}
+
+/* wire up */
+$("calc").onclick=calc;$("sl").oninput=draw;$("lg").onchange=draw;addEventListener("resize",draw);
+$("tracePrev").onclick=()=>stepTrace(-1);$("traceNext").onclick=()=>stepTrace(1);
+$("tracePlay").onclick=()=>{if(traceTimer!==null)stopTracePlay();else playTrace()};
+$("traceReset").onclick=()=>{stopTracePlay();traceStep=0;renderTrace()};
+$("cnt").onchange=()=>{rows=JSON.parse(JSON.stringify(DEF[$("cnt").value]));$("pre").value="";build();calc()};
+$("reset").onclick=()=>{$("cnt").value=3;$("pre").value="";rows=JSON.parse(JSON.stringify(DEF[3]));build();calc()};
+$("pre").onchange=()=>{const v=$("pre").value;if(!v)return;const n=PRE[v];$("cnt").value=n;rows=JSON.parse(JSON.stringify(DEF[n]));
+ if(v=="poor"){rows[0][6]=.6;rows[1][6]=.9}build();calc()};
+$("gPre").onclick=()=>grade(PREQ,"pre","sPre");$("gPost").onclick=()=>grade(POSTQ,"post","sPost");
+quiz("preQ",PREQ,"pre");quiz("postQ",POSTQ,"post");build();calc();
+
+/* Gentle scroll feedback: content remains visible when motion is reduced. */
+(()=>{
+ const progress=document.getElementById("scrollProgress");
+ const navLinks=[...document.querySelectorAll("nav a[href^='#']")];
+ const sections=navLinks.map(a=>document.querySelector(a.getAttribute("href"))).filter(Boolean);
+ const updateProgress=()=>{
+  const max=document.documentElement.scrollHeight-window.innerHeight;
+  progress.style.width=(max>0?Math.min(100,window.scrollY/max*100):0)+"%";
+ };
+ addEventListener("scroll",updateProgress,{passive:true});updateProgress();
+ if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window){
+  document.body.classList.add("reveal-ready");
+  const revealTargets=[...document.querySelectorAll("main section, .theory-card, .theory-intro, .hero .pyr")];
+  revealTargets.forEach(el=>el.classList.add("reveal"));
+  const revealObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
+   if(entry.isIntersecting){entry.target.classList.add("in-view");revealObserver.unobserve(entry.target);}
+  }),{threshold:.08,rootMargin:"0px 0px -35px 0px"});
+  revealTargets.forEach(el=>revealObserver.observe(el));
+  const sectionObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
+   if(entry.isIntersecting){navLinks.forEach(a=>a.classList.toggle("active",a.getAttribute("href")==="#"+entry.target.id));}
+  }),{rootMargin:"-20% 0px -65% 0px"});
+  sections.forEach(sec=>sectionObserver.observe(sec));
+ }
+})();
+</script>
+</body>
+</html>
